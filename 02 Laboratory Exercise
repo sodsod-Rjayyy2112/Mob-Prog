@@ -1,29 +1,33 @@
 import 'package:flutter/material.dart';
 
 void main() {
-  runApp(const fdstallApp());
+  runApp(const MyApp());
 }
 
-class fdstallApp extends StatefulWidget {
-  const fdstallApp({super.key});
+// Main application widget that manages the theme
+class MyApp extends StatefulWidget {
+  const MyApp({super.key});
 
   @override
-  State<fdstallApp> createState() => _fdstallAppState();
+  State<MyApp> createState() => _MyAppState();
 }
 
-class _fdstallAppState extends State<fdstallApp> {
+class _MyAppState extends State<MyApp> {
+  // keeps the current themes light or dark
   ThemeMode _themeMode = ThemeMode.light;
 
   @override
   Widget build(BuildContext context) {
+    // this sets up the themes and starting screen
     return MaterialApp(
       theme: AppTheme.lightTheme,
       darkTheme: AppTheme.darkTheme,
       themeMode: _themeMode,
       home: Scaffold(
         appBar: AppBar(
-          title: const Text('Product Catalog'),
+          title: const Text('Menu'),
           actions: [
+            // switch used to pick between light and dark mode
             IconButton(
               tooltip: 'Switch theme',
               icon: Icon(
@@ -48,8 +52,8 @@ class _fdstallAppState extends State<fdstallApp> {
 
             if (w < 600) {
               return ListView.builder(
-                itemCount: sampleProducts.length,
-                itemBuilder: (_, i) => ProductTile(product: sampleProducts[i]),
+                itemCount: MenuItems.length,
+                itemBuilder: (_, i) => ProductList(product: MenuItems[i]),
               );
             }
 
@@ -61,8 +65,8 @@ class _fdstallAppState extends State<fdstallApp> {
                 crossAxisSpacing: 12,
                 childAspectRatio: 0.8,
               ),
-              itemCount: sampleProducts.length,
-              itemBuilder: (_, i) => ProductCard(product: sampleProducts[i]),
+              itemCount: MenuItems.length,
+              itemBuilder: (_, i) => ProductSlot(product: MenuItems[i]),
             );
           },
         ),
@@ -71,6 +75,7 @@ class _fdstallAppState extends State<fdstallApp> {
   }
 }
 
+// this describes the info on each product
 class Product {
   const Product({
     required this.id,
@@ -89,7 +94,8 @@ class Product {
   final String description;
 }
 
-const List<Product> sampleProducts = [
+// the List of sample products shown in the menu
+const List<Product> MenuItems = [
   Product(
     id: '1',
     name: 'Beef Pares',
@@ -145,8 +151,9 @@ const List<Product> sampleProducts = [
   ),
 ];
 
-class ProductTile extends StatelessWidget {
-  const ProductTile({super.key, required this.product});
+// Displays a product in list format on smaller screens
+class ProductList extends StatelessWidget {
+  const ProductList({super.key, required this.product});
 
   final Product product;
 
@@ -155,14 +162,16 @@ class ProductTile extends StatelessWidget {
     return Card(
       color: Theme.of(context).colorScheme.surfaceContainerLow,
       child: ListTile(
+        // Opens the product description screen when tapped
         onTap: () {
           Navigator.push(
             context,
             MaterialPageRoute(
-              builder: (context) => ProductDetailScreen(product: product),
+              builder: (context) => ProductDescriptionPage(product: product),
             ),
           );
         },
+        // Shows the product image and its label
         leading: Image.network(
           product.imagePath,
           semanticLabel: product.name,
@@ -173,6 +182,7 @@ class ProductTile extends StatelessWidget {
         title: Text(product.name, style: const TextStyle(fontSize: 25)),
         subtitle: Text(
           '₱' + product.price.toString(),
+          //used to change font size
           style: const TextStyle(fontSize: 20),
         ),
       ),
@@ -180,8 +190,9 @@ class ProductTile extends StatelessWidget {
   }
 }
 
-class ProductCard extends StatelessWidget {
-  const ProductCard({super.key, required this.product});
+// Displays a product in a slot on larger screens
+class ProductSlot extends StatelessWidget {
+  const ProductSlot({super.key, required this.product});
 
   final Product product;
 
@@ -208,16 +219,9 @@ class ProductCard extends StatelessWidget {
   }
 }
 
-class Breakpoints {
-  static int columnsFor(double width) {
-    if (width >= 840) return 3;
-    if (width >= 600) return 2;
-    return 1;
-  }
-}
-
-class ProductDetailScreen extends StatelessWidget {
-  const ProductDetailScreen({super.key, required this.product});
+// //Displays the selected product's complete description
+class ProductDescriptionPage extends StatelessWidget {
+  const ProductDescriptionPage({super.key, required this.product});
 
   final Product product;
 
@@ -249,7 +253,9 @@ class ProductDetailScreen extends StatelessWidget {
   }
 }
 
+// Contains the light and dark mode settings
 class AppTheme {
+  // Light mode settings
   static ThemeData lightTheme = ThemeData(
     brightness: Brightness.light,
     colorScheme: ColorScheme.fromSeed(
@@ -259,6 +265,7 @@ class AppTheme {
     useMaterial3: true,
   );
 
+  // Dark mode settings
   static ThemeData darkTheme = ThemeData(
     brightness: Brightness.dark,
     colorScheme: ColorScheme.fromSeed(
