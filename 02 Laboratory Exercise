@@ -1,0 +1,270 @@
+import 'package:flutter/material.dart';
+
+void main() {
+  runApp(const fdstallApp());
+}
+
+class fdstallApp extends StatefulWidget {
+  const fdstallApp({super.key});
+
+  @override
+  State<fdstallApp> createState() => _fdstallAppState();
+}
+
+class _fdstallAppState extends State<fdstallApp> {
+  ThemeMode _themeMode = ThemeMode.light;
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      theme: AppTheme.lightTheme,
+      darkTheme: AppTheme.darkTheme,
+      themeMode: _themeMode,
+      home: Scaffold(
+        appBar: AppBar(
+          title: const Text('Product Catalog'),
+          actions: [
+            IconButton(
+              tooltip: 'Switch theme',
+              icon: Icon(
+                _themeMode == ThemeMode.light
+                    ? Icons.dark_mode
+                    : Icons.light_mode,
+              ),
+              onPressed: () {
+                setState(() {
+                  _themeMode = _themeMode == ThemeMode.light
+                      ? ThemeMode.dark
+                      : ThemeMode.light;
+                });
+              },
+            ),
+          ],
+        ),
+
+        body: LayoutBuilder(
+          builder: (context, constraints) {
+            final w = constraints.maxWidth;
+
+            if (w < 600) {
+              return ListView.builder(
+                itemCount: sampleProducts.length,
+                itemBuilder: (_, i) => ProductTile(product: sampleProducts[i]),
+              );
+            }
+
+            return GridView.builder(
+              padding: const EdgeInsets.all(12),
+              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: w < 840 ? 2 : 3,
+                mainAxisSpacing: 12,
+                crossAxisSpacing: 12,
+                childAspectRatio: 0.8,
+              ),
+              itemCount: sampleProducts.length,
+              itemBuilder: (_, i) => ProductCard(product: sampleProducts[i]),
+            );
+          },
+        ),
+      ),
+    );
+  }
+}
+
+class Product {
+  const Product({
+    required this.id,
+    required this.name,
+    required this.price,
+    required this.category,
+    required this.imagePath,
+    required this.description,
+  });
+
+  final String id;
+  final String name;
+  final double price;
+  final String category;
+  final String imagePath;
+  final String description;
+}
+
+const List<Product> sampleProducts = [
+  Product(
+    id: '1',
+    name: 'Beef Pares',
+    price: 55.0,
+    category: 'Soup',
+    imagePath:
+        'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR5KVVJk_7tO6uOhovC7Ay2-jDC79OhRT2wBuX-zEEgDQ&s=10',
+    description: ' slowly braised beef in a savory-sweet sauce ',
+  ),
+
+  Product(
+    id: '2',
+    name: 'Pork Silog',
+    price: 110.0,
+    category: 'Rice Meal',
+    imagePath:
+        'https://images.squarespace-cdn.com/content/v1/5f23d4865977c210648fae9e/1596216926507-EMIL4B0R7NIW0ZN7COHG/Tudings_Porkchop.jpg',
+    description:
+        '  pan-fried or baked pork—most commonly a pork chop—with sinangag (garlic fried rice) and itlog (fried egg, usually sunny-side up) ',
+  ),
+
+  Product(
+    id: '3',
+    name: 'Tapsilog',
+    price: 110.0,
+    category: 'Rice Meal',
+    imagePath:
+        'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTFxfbrD5QIAS7SNzUJuZrOvaHowhjkviWUQA1gTG-aVA&s=10',
+    description:
+        ' a classic Filipino meal combining tapa (cured or marinated fried beef), sinangag (garlic fried rice), and itlog (fried egg) ',
+  ),
+
+  Product(
+    id: '4',
+    name: 'French Fries',
+    price: 75.0,
+    category: 'Snacks',
+    imagePath:
+        'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRLSjLAg_35o1NpALmYFC3JqAGmif4u_55MkcIDVhkv51i6tb2YxlW3B-uEZsrC6Va36Pw7sACX5hIqUEBc7oUKN__juyTphcqdlJoMkW4i&s=10',
+    description:
+        ' thin or thick strips of potato—typically cut in a batonnet or julienne style—that are deep-fried until crispy outside and tender inside. ',
+  ),
+
+  Product(
+    id: '5',
+    name: 'Ice cream',
+    price: 30.0,
+    category: 'Dessert',
+    imagePath:
+        'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSMOe0GW2fLtgLNIywURQj6Jg3qujzLMOz9DchytqHBOVLs5fR0o_Lv1hYGeHdmDikiBWjVMD33PhuFX5d0RQXmyD6OIy5RryA8qzFInoDf5A&s=10',
+    description:
+        ' a sweetened frozen dessert typically made from milk or cream and flavored with sweeteners, fruit, cocoa, or spices ',
+  ),
+];
+
+class ProductTile extends StatelessWidget {
+  const ProductTile({super.key, required this.product});
+
+  final Product product;
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      color: Theme.of(context).colorScheme.surfaceContainerLow,
+      child: ListTile(
+        onTap: () {
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (context) => ProductDetailScreen(product: product),
+            ),
+          );
+        },
+        leading: Image.network(
+          product.imagePath,
+          semanticLabel: product.name,
+          width: 70,
+          height: 70,
+          fit: BoxFit.cover,
+        ),
+        title: Text(product.name, style: const TextStyle(fontSize: 25)),
+        subtitle: Text(
+          '₱' + product.price.toString(),
+          style: const TextStyle(fontSize: 20),
+        ),
+      ),
+    );
+  }
+}
+
+class ProductCard extends StatelessWidget {
+  const ProductCard({super.key, required this.product});
+
+  final Product product;
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      color: Theme.of(context).colorScheme.surfaceContainerLow,
+      child: Column(
+        children: [
+          Image.network(
+            product.imagePath,
+            semanticLabel: product.name,
+            height: 120,
+            width: double.infinity,
+            fit: BoxFit.cover,
+          ),
+          ListTile(
+            title: Text(product.name),
+            subtitle: Text('₱' + product.price.toString()),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class Breakpoints {
+  static int columnsFor(double width) {
+    if (width >= 840) return 3;
+    if (width >= 600) return 2;
+    return 1;
+  }
+}
+
+class ProductDetailScreen extends StatelessWidget {
+  const ProductDetailScreen({super.key, required this.product});
+
+  final Product product;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: Text(product.name)),
+      body: Column(
+        children: [
+          Image.network(
+            product.imagePath,
+            semanticLabel: product.name,
+            height: 250,
+            width: double.infinity,
+            fit: BoxFit.cover,
+          ),
+          ListTile(
+            title: Text(product.name, style: const TextStyle(fontSize: 30)),
+            subtitle: Text(
+              '₱' + product.price.toString(),
+              style: const TextStyle(fontSize: 22),
+            ),
+          ),
+          Text(product.category, style: const TextStyle(fontSize: 25)),
+          Text(product.description, style: const TextStyle(fontSize: 28)),
+        ],
+      ),
+    );
+  }
+}
+
+class AppTheme {
+  static ThemeData lightTheme = ThemeData(
+    brightness: Brightness.light,
+    colorScheme: ColorScheme.fromSeed(
+      seedColor: Colors.blue,
+      brightness: Brightness.light,
+    ),
+    useMaterial3: true,
+  );
+
+  static ThemeData darkTheme = ThemeData(
+    brightness: Brightness.dark,
+    colorScheme: ColorScheme.fromSeed(
+      seedColor: Colors.blue,
+      brightness: Brightness.dark,
+    ),
+    useMaterial3: true,
+  );
+}
